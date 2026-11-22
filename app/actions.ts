@@ -1,6 +1,6 @@
 "use server";
 
-import { addMessage, addSubscriber } from "@/lib/admin/inbox";
+import { addMessage, addSubscriber, DELETION_PREFIX } from "@/lib/admin/inbox";
 
 /**
  * Server actions for the public site's forms: Contact Us (ContactDisclosure)
@@ -31,6 +31,31 @@ export async function sendContactMessage(form: FormData): Promise<FormResult> {
     return { ok: true, message: "" };
   } catch (e) {
     console.error("[contact] couldn't save message", e);
+    return FAILED;
+  }
+}
+
+/**
+ * /delete-account form. Saved into the same contact_messages table as Contact Us;
+ * the prefix marks it so /admin/messages shows an "Account deletion" badge.
+ */
+export async function requestAccountDeletion(form: FormData): Promise<FormResult> {
+  if (text(form, HONEYPOT)) return { ok: true, message: "" };
+  const email = text(form, "email");
+  const note = text(form, "message");
+  if (!EMAIL.test(email) || email.length > 200) return { ok: false, message: "Please enter a valid email address." };
+  if (note.length > 1900) return { ok: false, message: "That message is too long." };
+
+  try {
+    await addMessage({
+      name: email,
+      email,
+      message: `${DELETION_PREFIX} ${note || "(no message)"}`,
+      page: "/delete-account",
+    });
+    return { ok: true, message: "" };
+  } catch (e) {
+    console.error("[delete-account] couldn't save request", e);
     return FAILED;
   }
 }

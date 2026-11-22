@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { deleteMessageAction, setMessageReadAction } from "@/app/admin/actions";
 import RowAction from "@/components/admin/RowAction";
 import { Message, PageHeader } from "@/components/admin/ui";
-import { formatDateTime, listMessages } from "@/lib/admin/inbox";
+import { formatDateTime, isDeletionRequest, listMessages } from "@/lib/admin/inbox";
 import { requireAdmin } from "@/lib/admin/session";
 
 export const metadata: Metadata = { title: "Messages" };
@@ -16,7 +16,7 @@ export default async function AdminMessagesPage() {
     <div className="space-y-6">
       <PageHeader
         title="Messages"
-        description={`Sent from the Contact Us and Book a Demo forms, newest first.${messages.length ? ` ${unread} unread of ${messages.length}.` : ""}`}
+        description={`Sent from the Contact Us, Book a Demo and Delete Account forms, newest first.${messages.length ? ` ${unread} unread of ${messages.length}.` : ""}`}
       />
       {error && <Message state={{ ok: false, message: error }} />}
 
@@ -30,6 +30,9 @@ export default async function AdminMessagesPage() {
               <div className="min-w-0">
                 <p className="font-medium text-ink">
                   {m.name}
+                  {isDeletionRequest(m) && (
+                    <span className="ml-2 rounded-full bg-red-500/15 px-2 py-0.5 text-[11px] font-semibold text-red-500">Account deletion</span>
+                  )}
                   {!m.read && <span className="ml-2 rounded-full bg-[#527DFF]/15 px-2 py-0.5 text-[11px] font-semibold text-[#527DFF]">New</span>}
                 </p>
                 <a href={`mailto:${m.email}`} className="break-all text-[13px] text-[#527DFF] hover:underline">
@@ -44,7 +47,9 @@ export default async function AdminMessagesPage() {
             <p className="mt-3 whitespace-pre-wrap break-words text-[14px] leading-relaxed text-muted">{m.message}</p>
             <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line pt-3">
               <a
-                href={`mailto:${m.email}?subject=${encodeURIComponent("Re: your message to Lumjha AI")}`}
+                href={`mailto:${m.email}?subject=${encodeURIComponent(
+                  isDeletionRequest(m) ? "Your Lumjha AI account deletion request" : "Re: your message to Lumjha AI",
+                )}`}
                 className="text-[13px] font-semibold text-[#527DFF] hover:underline"
               >
                 Reply

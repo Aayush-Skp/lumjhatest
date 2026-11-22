@@ -39,6 +39,10 @@ export const formatDateTime = (iso: string) => dateTime.format(new Date(iso));
 
 /* ---------- written by the public site ---------- */
 
+/** Start of every /delete-account message; the admin badges messages that begin with it. */
+export const DELETION_PREFIX = "Request for deletion:";
+export const isDeletionRequest = (m: Pick<ContactMessage, "message">) => m.message.startsWith(DELETION_PREFIX);
+
 export async function addMessage(m: Pick<ContactMessage, "name" | "email" | "message" | "page">): Promise<void> {
   // the id is set here so a retried request (see rest()) can't store the message twice
   await rest("contact_messages?on_conflict=id", {
