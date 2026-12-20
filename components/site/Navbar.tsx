@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import SiteSearch from "./SiteSearch";
+import ThemeToggle from "@/components/ui/ThemeToggle";
 
 // Figma nav: Playground · Solutions ▾ · Pricing · Integration · Blogs
 // "Solutions" links to the /solutions overview; hovering it (or its caret) opens
@@ -189,6 +190,7 @@ export default function Navbar() {
           >
             Login/SignUp
           </a>
+          <ThemeToggle small />
         </div>
 
         {/* mobile: the CTA sits in the bar, just before the menu toggle */}
@@ -266,6 +268,14 @@ export default function Navbar() {
                 </div>
               );
             })}
+            {/* theme switch closes the list, under a hairline */}
+            <div
+              style={stagger(NAV_LINKS.length)}
+              className={`mt-1 flex items-center justify-between border-t border-line pt-3 ${rowAnim}`}
+            >
+              <span className="text-sm font-medium text-muted">Theme</span>
+              <ThemeToggle />
+            </div>
           </nav>
         </div>
       </div>
